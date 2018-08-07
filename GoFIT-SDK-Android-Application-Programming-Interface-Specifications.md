@@ -2,7 +2,7 @@
 
 
 ## Scope
-The present document specifies the `base version` of **GoFIT SDK - Android** Application Programming Interfaces (API's).
+The present document specifies the **GoFIT SDK - Android** Application Programming Interfaces (API's).
 
 
 ## Terms and Definitions
