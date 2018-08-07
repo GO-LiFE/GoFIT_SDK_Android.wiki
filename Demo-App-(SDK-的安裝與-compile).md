@@ -3,7 +3,7 @@
 
 ## 安裝
 
-1. 從 [本 project 的 release 區](../../releases) 下載對應版本的 `GoFIT_SDK-release.aar`，置入子目錄 `GoFIT_SDK_Demo/app/libs/` 下。
+1. 從 [本 project 的 release 區](../releases) 下載對應版本的 `GoFIT_SDK-release.aar`，置入子目錄 `GoFIT_SDK_Demo/app/libs/` 下。
 
 2. 請將您收到的授權檔案 `client_cert.crt`，置入子目錄 `GoFIT_SDK_Demo/app/src/main/assets` 下 (同時，如果您有收到 firmware 的 OTA 更新 image (*.hex)，則也請連同一起放置於該目錄下)。
 
@@ -50,14 +50,14 @@
             - 在已連線狀態下，(4)、(5)、(6)、(7)、(8) 皆是可重複執行之 API
       - DEVICE STATUS
          - 用來顯示當前連線裝置之訊息
-            1. [Connect Status](./api_spec#check-device-connection-status)
+            1. [Connect Status](./Demo-App-(SDK-的安裝與-compile)#check-device-connection-status)
                 - 顯示已連線或未連線
-            2. [Battery](./api_spec#get-device-battery-level)
+            2. [Battery](./Demo-App-(SDK-的安裝與-compile)#get-device-battery-level)
                 - 顯示電量
-            3. [MAC Address](./api_spec#get-device-mac-address)
+            3. [MAC Address](./Demo-App-(SDK-的安裝與-compile)#get-device-mac-address)
                 - 顯示 MAC Address
-            4. [SN](./api_spec#get-device-serial-number)
+            4. [SN](./Demo-App-(SDK-的安裝與-compile)#get-device-serial-number)
                 - 顯示裝置序號
-            5. [FW Version](./api_spec#get-device-firmware-version)
+            5. [FW Version](./Demo-App-(SDK-的安裝與-compile)#get-device-firmware-version)
                 - 顯示韌體版本
 
