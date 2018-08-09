@@ -27,182 +27,177 @@ The present document specifies the **GoFIT SDK - Android** Application Programmi
 ----
 
 ### SDK Instance
-- 
+```java
+GoFITSDK GoFITSdk.getInstance(
+    android.content.Context context, 
+    String certificate, 
+    String license, 
+    GoFITSDK.ReceivedLicenseCallback receivedLicenseCallback
+);
+```
+- 功能
+   - 取得 GoFIT SDK singleton instance
+- Parameters
+   - **context**
+       - Client application's context (e.g., Activity or Service)
+   - **certificate**
+       - GOLiFE offered certificate (sequence of bytes); mandatory.
+   - **license**
+       - License (sequence of bytes). Will download license from GOLiFE server (i.e., AAA procedure will be executed, and authorized license, if passed, will be returned via GoFITSDK.ReceivedLicenseCallback.success() callback) in case this parameter is null. Client shall store received license -- otherwise this license download operation will occur each time this singleton is initiated (and thus network is required every time).
+   - **receivedLicenseCallback**
 
-    ```java
-    GoFITSDK GoFITSdk.getInstance(
-        android.content.Context context, 
-        String certificate, 
-        String license, 
-        GoFITSDK.ReceivedLicenseCallback receivedLicenseCallback
-    );
-    ```
-    - 功能
-       - 取得 GoFIT SDK singleton instance
-    - Parameters
-       - **context**
-           - Client application's context (e.g., Activity or Service)
-       - **certificate**
-           - GOLiFE offered certificate (sequence of bytes); mandatory.
-       - **license**
-           - License (sequence of bytes). Will download license from GOLiFE server (i.e., AAA procedure will be executed, and authorized license, if passed, will be returned via GoFITSDK.ReceivedLicenseCallback.success() callback) in case this parameter is null. Client shall store received license -- otherwise this license download operation will occur each time this singleton is initiated (and thus network is required every time).
-       - **receivedLicenseCallback**
-
-            ```java
-            public interface ReceivedLicenseCallback {
-                public void onSuccess(String receivedLicense);
-                public void onFailure(int errorCode, String errorMsg);
-            }
-            ```
-            - 功能
-                - 傳回取得的 license 給 Client (若 AAA 成功 pass 的話)
-            - (callback) **onSuccess()** : 成功
-                - **String retrievedLicense** : 取得的 license
-            - (callback) **onFailure()** : 程序失敗
-                - **errorCode** : Error code
-                - **errorMsg** : Error message
-    - Return
-        - GoFIT SDK singleton instance, of type GoFITSDK, if success. null otherwise.
-    - Example :
- 
         ```java
-        import com.goyourlife.gofitsdk.GoFITSdk;
-        ...
-        public class SdkUser extends AppCompatActivity {
-            private static GoFITSdk _goFITSdk;
-            private static String _certificate;
-            ...
-            public void init() {
-                ...
-                _goFITSdk = GoFITSdk.getInstance(
-                    this, 
-                    _certificate, 
-                    null,   // In case this is the very first time the SDK is activated
-                    new GoFITSDK.ReceivedLicenseCallback {
-                        public void onSuccess(String receivedLicense) {
-                            // Store received license
-                        }
-                        public void onFailure(int errorCode, String errorMsg) {
-                            // Do error handling
-                        }
-                });
-                ...
-            }
-            ...
+        public interface ReceivedLicenseCallback {
+            public void onSuccess(String receivedLicense);
+            public void onFailure(int errorCode, String errorMsg);
         }
         ```
+        - 功能
+            - 傳回取得的 license 給 Client (若 AAA 成功 pass 的話)
+        - (callback) **onSuccess()** : 成功
+            - **String retrievedLicense** : 取得的 license
+        - (callback) **onFailure()** : 程序失敗
+            - **errorCode** : Error code
+            - **errorMsg** : Error message
+- Return
+    - GoFIT SDK singleton instance, of type GoFITSDK, if success. null otherwise.
+- Example :
 
+    ```java
+    import com.goyourlife.gofitsdk.GoFITSdk;
+    ...
+    public class SdkUser extends AppCompatActivity {
+        private static GoFITSdk _goFITSdk;
+        private static String _certificate;
+        ...
+        public void init() {
+            ...
+            _goFITSdk = GoFITSdk.getInstance(
+                this, 
+                _certificate, 
+                null,   // In case this is the very first time the SDK is activated
+                new GoFITSDK.ReceivedLicenseCallback {
+                    public void onSuccess(String receivedLicense) {
+                        // Store received license
+                    }
+                    public void onFailure(int errorCode, String errorMsg) {
+                        // Do error handling
+                    }
+            });
+            ...
+        }
+        ...
+    }
+    ```
+    
 ----
 
 ### Scan Device
-- 
+```java
+public void doScanDevice(
+    final DeviceScanCallback scanCallback
+);
+```
+- 功能
+    - 掃瞄裝置
+- 參數
+    - **scanCallback**
+
+        ```java
+        public interface GenericCallback {
+            void onSuccess();
+            void onFailure(int errorCode, String errorMsg);
+        }
+
+        public interface DeviceScanCallback {
+            public void onSuccess(ScanBluetoothDevice device, String productID);
+            public void onCompletion(HashMap<ScanBluetoothDevice, String> devices);
+            public void onFailure(int errorCode, String errorMsg);
+        }
+        ```
+        - 功能
+            - 回傳掃瞄結果
+        - (callback) **onSuccess()** : 會不斷更新，每掃描到一個新的 device 即 callback
+            - **device** : 掃描到的 device
+            - **productID** : **device** 之 product ID -- 用以於呼叫後續 operations (e.g., [New Pairing Device](#new-pairing-device) 或 [Connect Device](#connect-device)) 時使用
+        - (callback) **onCompletion()** : 掃描完成
+            - **devices** : 所有掃描到的 devices
+        - (callback) **onFailure()** : 表示失敗
+            - **errorCode** : Error code
+            - **errorMsg** : Error message
+    - Timeout : 10 秒 (10 秒後回傳 scan 結果)
+- Return
+    - void
+- Example :
 
     ```java
-    public void doScanDevice(
-        final DeviceScanCallback scanCallback
-    );
+    ...
+    _goFITSdk.doScanDevice(new GoFITSdk.DeviceScanCallback() {
+        @Override
+        public void onSuccess(ScanBluetoothDevice device, String productID);
+            Log.i(tag, 
+                   "DeviceScanCallback.onSuccess() : device (" + productID 
+                        + ") = " + device.toString()
+            );
+        }
+
+        @Override
+        public void onCompletion(HashMap<ScanBluetoothDevice, String> devices) {
+            for (Map.Entry<ScanBluetoothDevice, String> deviceEntry : devices.entrySet()) {
+                ScanBluetoothDevice device = deviceEntry.getKey();
+                String productID = deviceEntry.getValue();
+                Log.i(tag, 
+                    "DeviceScanCallback.onCompletion() : device (" + productID 
+                        + ") = " + device.getDevice().getName() + ", " 
+                        + device.getDevice().getAddress() + ", " 
+                        + device.getRSSI()
+                );
+            }
+        }
+
+        @Override
+        public void onFailure(int errorCode, String errorMsg) {
+            Log.i(tag, 
+                "DeviceScanCallback.onFailure() : errorCode = " + errorCode 
+                    + ", errorMsg = " + errorMsg
+            );
+        }
+    });
+    ...
     ```
-    - 功能
-        - 掃瞄裝置
-    - 參數
-        - **scanCallback**
-
-            ```java
-            public interface GenericCallback {
-                void onSuccess();
-                void onFailure(int errorCode, String errorMsg);
-            }
-
-            public interface DeviceScanCallback {
-                public void onSuccess(ScanBluetoothDevice device, String productID);
-                public void onCompletion(HashMap<ScanBluetoothDevice, String> devices);
-                public void onFailure(int errorCode, String errorMsg);
-            }
-            ```
-            - 功能
-                - 回傳掃瞄結果
-            - (callback) **onSuccess()** : 會不斷更新，每掃描到一個新的 device 即 callback
-                - **device** : 掃描到的 device
-                - **productID** : **device** 之 product ID -- 用以於呼叫後續 operations (e.g., [New Pairing Device](#new-pairing-device) 或 [Connect Device](#connect-device)) 時使用
-            - (callback) **onCompletion()** : 掃描完成
-                - **devices** : 所有掃描到的 devices
-            - (callback) **onFailure()** : 表示失敗
-                - **errorCode** : Error code
-                - **errorMsg** : Error message
-        - Timeout : 10 秒 (10 秒後回傳 scan 結果)
-    - Return
-        - void
-    - Example :
- 
-        ```java
-        ...
-        _goFITSdk.doScanDevice(new GoFITSdk.DeviceScanCallback() {
-            @Override
-            public void onSuccess(ScanBluetoothDevice device, String productID);
-                Log.i(tag, 
-                       "DeviceScanCallback.onSuccess() : device (" + productID 
-                            + ") = " + device.toString()
-                );
-            }
-
-            @Override
-            public void onCompletion(HashMap<ScanBluetoothDevice, String> devices) {
-                for (Map.Entry<ScanBluetoothDevice, String> deviceEntry : devices.entrySet()) {
-                    ScanBluetoothDevice device = deviceEntry.getKey();
-                    String productID = deviceEntry.getValue();
-                    Log.i(tag, 
-                        "DeviceScanCallback.onCompletion() : device (" + productID 
-                            + ") = " + device.getDevice().getName() + ", " 
-                            + device.getDevice().getAddress() + ", " 
-                            + device.getRSSI()
-                    );
-                }
-            }
-
-            @Override
-            public void onFailure(int errorCode, String errorMsg) {
-                Log.i(tag, 
-                    "DeviceScanCallback.onFailure() : errorCode = " + errorCode 
-                        + ", errorMsg = " + errorMsg
-                );
-            }
-        });
-        ...
-        ```
 
 ----
 
 ### New Pairing Device
-- 
-    ```java
-    public void doNewPairing(
-        ScanBluetoothDevice device, 
-        String productID, 
-        final NewPairingCallback newPairingCallback
-    );
-    ```
-    - 功能
-        - 新配對裝置，不帶有配對碼的連線機制
-    - 參數
-        - **device**
-            - The device to pair. Shall be one of the devices returned via **DeviceScanCallback** of [Scan Device](#scan-device)
-        - **productID**
-            - 上述 **device** 之 product ID (與上述 **device** 一同在 [Scan Device](#scan-device) 時期所傳回)
-        - **newPairingCallback**
+```java
+public void doNewPairing(
+    ScanBluetoothDevice device, 
+    String productID, 
+    final NewPairingCallback newPairingCallback
+);
+```
+- 功能
+    - 新配對裝置，不帶有配對碼的連線機制
+- 參數
+    - **device**
+        - The device to pair. Shall be one of the devices returned via **DeviceScanCallback** of [Scan Device](#scan-device)
+    - **productID**
+        - 上述 **device** 之 product ID (與上述 **device** 一同在 [Scan Device](#scan-device) 時期所傳回)
+    - **newPairingCallback**
 
-            ```java
-            public interface NewPairingCallback extends GenericCallback {
-                void onSuccess(String pairingCode, String pairingTime);
-            }
-            ```
-            - 功能
-                - 回傳配對碼
-            - (callback) **onSuccess()** : 成功連線並取回配對碼
-                - **pairingCode** : 帶著裝置螢幕顯示之四位字元 (ASCI value 0x30 ~ 0x39。字串的字元依序為裝置上顯示之順序)。
-                - **pairingTime** : 配對碼於裝置上生成的時間 (裝置螢幕不顯示)
-            - (callback) **onFailure()** : 表示失敗
-                - **errorCode** : Error code
-                - **errorMsg** : Error message
+        ```java
+        public interface NewPairingCallback extends GenericCallback {
+            void onSuccess(String pairingCode, String pairingTime);
+        }
+        ```
+        - 功能
+            - 回傳配對碼
+        - (callback) **onSuccess()** : 成功連線並取回配對碼
+            - **pairingCode** : 帶著裝置螢幕顯示之四位字元 (ASCI value 0x30 ~ 0x39。字串的字元依序為裝置上顯示之順序)。
+            - **pairingTime** : 配對碼於裝置上生成的時間 (裝置螢幕不顯示)
+        - (callback) **onFailure()** : 表示失敗
+            - **errorCode** : Error code
+            - **errorMsg** : Error message
 
 ----
 
