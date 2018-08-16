@@ -5,7 +5,7 @@
 
 1. 從 [本 project 的 release 區](../releases) 下載對應版本的 `GoFIT_SDK-release.aar`，置入子目錄 `GoFIT_SDK_Demo/app/libs/` 下。
 
-2. 請將您收到的授權檔案 (*.crt) 改名為 `client_cert.crt`，置入子目錄 `GoFIT_SDK_Demo/app/src/main/assets` 下 (同時，如果您有收到 firmware 的 OTA 更新 image (*.hex)，則也請連同一起放置於該目錄下)。
+2. 請將您收到的授權檔案 (.crt) 改名為 `client_cert.crt`，置入子目錄 `GoFIT_SDK_Demo/app/src/main/assets` 下 (同時，如果您有收到 firmware 的 OTA 更新 image (.hex)，則也請連同一起放置於該目錄下)。
 
 4. 然後就可以 build Demo App 囉!!! Good Luck!!! :+1: 
 
