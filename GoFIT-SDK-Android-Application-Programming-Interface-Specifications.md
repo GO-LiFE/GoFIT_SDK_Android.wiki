@@ -236,9 +236,9 @@ The present document specifies the `base version` of **GoFIT SDK - Android** App
     ```java
     public void doConnectDevice(
         String macAddress, 
-        String productID, 
         String pairingCode, 
         String pairingTime, 
+        String productID, 
         final GenericCallback connectDeviceCallback
     );
     ```
@@ -248,10 +248,10 @@ The present document specifies the `base version` of **GoFIT SDK - Android** App
         - 此 API 會連帶執行手環時間校正功能
     - 參數
         - **macAddress** : 裝置之 MAC address. 可為 null, 但將較為耗時, 請於為了無痛跨手機系統平台時使用 (手機; e.g., iOS &rArr; Android). 但即使是此種 case, 您也應該盡量透過 [Get Device MAC Address](#get-device-mac-address) 預先取得 MAC address 並儲存下來，以利日後跨手機系統平台時的速度。
-        - **productID**
-            - 欲連線裝置之 Product ID。必須為之前透過 [Scan Device](#scan-device) 所回傳者，且與當時回傳之 **device** 成對。此參數之值應亦等同於呼叫 [New Pairing Device](#new-pairing-device) 時所傳入者。
         - **pairingCode** : 裝置配對碼
         - **pairingTime** : 裝置配對時間戳記
+        - **productID**
+            - 欲連線裝置之 Product ID。必須為之前透過 [Scan Device](#scan-device) 所回傳者，且與當時回傳之 **device** 成對。此參數之值應亦等同於呼叫 [New Pairing Device](#new-pairing-device) 時所傳入者。
         - **connectDeviceCallback**
             - 功能
                 - 回傳結果
