@@ -295,7 +295,7 @@ The present document specifies the `base version` of **GoFIT SDK - Android** App
                 - **message** : 文字訊息；表示正在同步中的項目
                 - **progress** : 表示目前 sync 進度 (單純為一累進數值; 無)
             - (callback) **onGetFitnessData()** : 
-                - **stepRecords** : 請參考 TableStepRecord
+                - **stepRecords** : 請參考 TableStepRecord (每 20 分鐘為一筆)
                 - **sleepRecords** : 請參考 TableSleepRecord
                 - **hrRecords** : 請參考 TablePulseRecord
             - (callback) **onFailure()** : 表示失敗
